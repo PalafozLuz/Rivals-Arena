@@ -1,0 +1,21 @@
+.arena-game-promo{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:32px;border:1px solid #a45b8966;border-radius:14px;background:linear-gradient(130deg,#35203f,#281a2f);color:#fff}
+.arena-game-promo h2{font-size:28px;line-height:1.3;margin:0 0 12px;font-weight:800;letter-spacing:-.7px}
+.arena-game-promo p{font-size:15px;line-height:1.8;color:#d6c9de;margin:0}
+.arena-game-promo .game-eyebrow,.game-page .game-eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:700;color:#fa83a5;margin:0 0 10px}
+.arena-game-promo a.game-primary,.game-page .game-primary{display:inline-flex;justify-content:center;align-items:center;flex-shrink:0;min-height:44px;padding:12px 22px;border:1px solid #e65582;border-radius:8px;background:#e65582;color:#fff;font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+.arena-game-promo a.game-primary:hover,.game-page .game-primary:hover{background:#c83f6b}
+.landing .arena-game-promo{margin-block:48px 0}
+.game-page .game-intro::before{content:'JOGUE'}
+.game-page .game-player{position:relative;width:100%;min-width:0;aspect-ratio:16/9;min-height:220px;overflow:hidden;border:1px solid #77577d;border-radius:14px;background:#17111e}
+.game-page .game-player iframe{display:block;width:100%;height:100%;border:0;position:absolute;inset:0;background:#17111e}
+.game-page .game-launch{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;padding:24px;text-align:center;background:radial-gradient(ellipse at center,#471e5e,#17111e)}
+.game-page .game-launch img{width:170px;height:auto}
+.game-page .game-launch p{font-size:14px;line-height:1.8;color:#d6c9de;max-width:430px}
+.game-page [hidden]{display:none!important}
+.game-page .game-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:18px}
+.game-page .game-toolbar h2{font-size:24px}
+.game-page .game-help{color:#c1b9c8;line-height:1.8;font-size:14px;margin-top:18px}
+.game-page .game-help a{color:#ffb3cb;text-underline-offset:3px}
+.game-page .game-player:fullscreen{width:100%;height:100%;border:0;border-radius:0;aspect-ratio:auto}
+.arena-game-promo a:focus-visible,.game-page button:focus-visible,.game-page a:focus-visible{outline:3px solid #ffb3cb;outline-offset:4px}
+@media(max-width:640px){.arena-game-promo{flex-direction:column;align-items:flex-start;padding:25px;gap:20px}.arena-game-promo h2{font-size:25px}.game-page .game-launch{gap:10px;padding:18px}.game-page .game-launch img{width:110px}.game-page .game-toolbar{align-items:flex-start;flex-direction:column}.game-page .game-launch p{font-size:12px}}

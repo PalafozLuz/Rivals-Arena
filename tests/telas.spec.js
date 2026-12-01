@@ -143,6 +143,19 @@ test('ranking informa lista vazia e permite recuperar falha de carregamento',asy
  await expect(page.getByRole('button',{name:'Próxima',exact:true})).toBeDisabled();
 });
 
+test('jogo fica disponível sem login e carrega a versão web somente ao iniciar',async({page})=>{
+ await setup(page,false);let loads=0;
+ await page.route('https://itch.io/embed-upload/**',route=>{loads++;return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Jogo simulado</title><canvas></canvas>'});});
+ await page.goto('/apresentacao.html');await page.getByRole('link',{name:'Jogar agora',exact:true}).click();
+ await expect(page).toHaveURL(/jogo.html$/);await expect(page.getByRole('heading',{name:'Rival Arena King',exact:true})).toBeVisible();
+ expect(loads).toBe(0);await expect(page.locator('#game-player iframe')).toHaveCount(0);
+ await page.getByRole('button',{name:'Iniciar jogo',exact:true}).click();
+ await expect(page.locator('#game-player iframe')).toHaveAttribute('src','https://itch.io/embed-upload/20999659?color=17111e');
+ await expect(page.locator('#game-status')).toContainText('Clique na área do jogo');expect(loads).toBe(1);
+ await page.setViewportSize({width:360,height:800});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await expect(page.getByRole('link',{name:'abra no itch.io'})).toHaveAttribute('href','https://cardosorafael164.itch.io/rival-arena-king');
+});
+
 test('sem sessão, página protegida leva ao login e erro de credenciais aparece', async ({ page }) => {
   await setup(page,false);
   await page.goto('/perfil.html'); await expect(page).toHaveURL(/login.html/);

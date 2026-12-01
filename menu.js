@@ -1,5 +1,8 @@
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.mobile-menu').forEach(menu => {
+    if (!menu.querySelector('a[href="jogo.html"]')) {
+      const link=document.createElement('a');link.href='jogo.html';link.textContent='Nosso jogo';menu.appendChild(link);
+    }
     if (!menu.querySelector('a[href="ranking.html"]')) {
       const link=document.createElement('a');link.href='ranking.html';link.textContent='Ranking';menu.appendChild(link);
     }
