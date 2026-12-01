@@ -61,6 +61,36 @@ test('apresentação reconhece sessão no topo, rodapé e cards e acompanha logo
   await expect(page).toHaveURL(/apresentacao.html$/);
 });
 
+test('perfil de outro jogador exibe dados públicos sem ações da própria conta', async ({page}) => {
+  await setup(page);
+  const id='00000000-0000-0000-0000-000000000002';
+  await page.route('**/api/jogadores/'+id,route=>route.fulfill({json:{data:{id_jogador:id,nome:'Outra pessoa',username:'outro_jogador',bio:'<b>Minha bio</b>',vitorias:4,pontuacao_ranking:42,avatar_url:'javascript:alert(1)',banner_url:''}}}));
+  await page.goto('/jogador.html?jogador='+id);
+  await expect(page.locator('[data-profile-name]')).toHaveText('Outra pessoa');
+  await expect(page.locator('[data-profile-username]')).toHaveText('@outro_jogador');
+  await expect(page.locator('[data-profile-bio]')).toHaveText('<b>Minha bio</b>');
+  await expect(page.locator('[data-profile-bio] b')).toHaveCount(0);
+  await expect(page.locator('[data-profile-wins]')).toHaveText('4');
+  await expect(page.locator('[data-profile-ranking]')).toHaveText('42');
+  await expect(page.locator('[data-profile-avatar]')).toHaveAttribute('src','imagens/avatar-padrao.svg');
+  await expect(page.locator('[data-profile-form], [data-logout], [data-edit-profile], #history-results')).toHaveCount(0);
+  await page.setViewportSize({width:360,height:800});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('perfil de jogador trata identificador inválido, jogador ausente e sessão obrigatória', async ({page}) => {
+  await setup(page);
+  await page.goto('/jogador.html?jogador=invalido');
+  await expect(page.locator('[data-auth-message]')).toContainText('Selecione um jogador');
+  const id='00000000-0000-0000-0000-000000000002';
+  await page.route('**/api/jogadores/'+id,route=>route.fulfill({status:404,json:{error:'Jogador não encontrado.'}}));
+  await page.goto('/jogador.html?jogador='+id);
+  await expect(page.locator('[data-auth-message]')).toContainText('Jogador não encontrado.');
+  await page.evaluate(()=>localStorage.removeItem('qa-session'));
+  await page.goto('/jogador.html?jogador='+id);
+  await expect(page).toHaveURL(/login.html\?redirect=jogador.html/);
+});
+
 test('sem sessão, página protegida leva ao login e erro de credenciais aparece', async ({ page }) => {
   await setup(page,false);
   await page.goto('/perfil.html'); await expect(page).toHaveURL(/login.html/);
@@ -269,10 +299,12 @@ test('comunidades: entrar, publicar texto seguro, curtir, editar, excluir e sair
  await page.getByRole('button',{name:'Abrir Comunidade QA',exact:true}).first().click();
  await page.getByRole('button',{name:'Entrar na comunidade',exact:true}).click();
  await expect(page.locator('#community-post-form')).toBeVisible();
+ await expect(page.locator('#community-members a').first()).toHaveAttribute('href','jogador.html?jogador='+user.id);
  await page.getByLabel('Nova publicação',{exact:true}).fill('Texto <b>literal</b>');
  await page.getByRole('button',{name:'Publicar',exact:true}).click();
  await expect(page.locator('.social-post-text')).toHaveText('Texto <b>literal</b>');
  await expect(page.locator('.social-post-text b')).toHaveCount(0);
+ await expect(page.locator('.community-post-heading h4 a')).toHaveAttribute('href','jogador.html?jogador='+user.id);
  await page.getByRole('button',{name:'Curtir · 0',exact:true}).click();
  await expect(page.getByRole('button',{name:'Descurtir · 1',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Editar publicação',exact:true}).click();

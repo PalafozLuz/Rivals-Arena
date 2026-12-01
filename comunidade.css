@@ -92,6 +92,8 @@
 .community-refresh .community-post-heading>img.is-default-avatar{padding:8px;object-fit:contain}
 .community-refresh .community-post-heading>div{min-width:0}
 .community-refresh .community-post-heading h4{font-size:14px;font-weight:700;line-height:1.5;color:#f4cee0;margin:0;overflow-wrap:anywhere}
+.community-refresh .community-post-heading h4 a,.community-refresh #community-members a{color:#f4cee0;text-decoration:none}
+.community-refresh .community-post-heading h4 a:hover,.community-refresh #community-members a:hover{text-decoration:underline;text-underline-offset:3px}
 .community-refresh .social-post time{font-size:11px;line-height:1.8;color:#ad9ab8}
 .community-refresh .social-post-text{font-size:14px;line-height:1.9;color:#e2d7e7;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .community-refresh .social-post .social-actions button:not([aria-pressed]){background:#2b1b33;border-color:#8b608b;color:#efc5dc}

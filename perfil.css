@@ -20,6 +20,7 @@
 .profile-refresh .profile-text-link{flex-shrink:0;padding-block:6px;border-bottom:1px solid #a25d79;color:#f7a6c3;font-size:13px;line-height:1.6;text-decoration:none}
 .profile-refresh .profile-text-link:hover{color:#fff;border-color:#fff}
 .profile-refresh .profile-overview{width:min(962px,100%);align-self:center;overflow:hidden;border:1px solid #ffffff20;border-radius:14px;background:#211727}
+.profile-refresh .profile-details-grid.profile-public-details{grid-template-columns:1fr}
 .profile-refresh .profile-cover{position:relative;display:flex;align-items:flex-start;width:100%;aspect-ratio:4/1;min-height:0;padding:22px 28px;background:#32003f}
 .profile-refresh .profile-cover-mark{position:relative;z-index:1;display:block;width:54px;height:32px;object-fit:contain}
 .profile-refresh .profile-cover-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}

@@ -106,7 +106,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       await request(`/api/comunidades/${id}/membros`, member ? 'DELETE' : 'POST');
       await load(); await openCommunity(id);
     }));
-    $('community-members').replaceChildren(...members.map(item => node('li', `@${item.jogadores?.username || 'jogador'} · ${item.papel}`)));
+    $('community-members').replaceChildren(...members.map(item => {
+      const entry = node('li');
+      const link = node('a', `@${item.jogadores?.username || 'jogador'}`);
+      link.href = 'jogador.html?' + new URLSearchParams({jogador:item.id_jogador});
+      entry.append(link, document.createTextNode(` · ${item.papel}`)); return entry;
+    }));
     $('community-post-form').hidden = !member;
     const joinHint = $('community-join-hint');
     if (joinHint) joinHint.hidden = member;
@@ -115,6 +120,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     for (const post of posts) {
       const article = node('article', '', 'social-post');
       const author = node('h4', `@${post.jogadores?.username || 'jogador'}`);
+      if (post.id_autor) {
+        const link = node('a', author.textContent);
+        link.href = 'jogador.html?' + new URLSearchParams({jogador:post.id_autor});
+        author.replaceChildren(link);
+      }
       const time = node('time', new Date(post.criada_em).toLocaleString('pt-BR')); time.dateTime = post.criada_em;
       const content = node('p', post.conteudo, 'social-post-text');
       const actions = node('div', '', 'social-actions');
