@@ -15,7 +15,7 @@
   <header class="arena-public-header">
     <a class="arena-public-brand" href="apresentacao.html" aria-label="Rivals Arena — apresentação"><img src="imagens/logo.png" alt="Rivals Arena" width="150" height="40"></a>
     <nav class="arena-public-nav" aria-label="Navegação da apresentação"><a href="#a-arena">A arena</a><a href="#como-funciona">Como funciona</a></nav>
-    <div class="arena-public-account"><a class="arena-public-login" href="login.html">Entrar</a><a class="arena-public-signup" href="cadastro.html">Criar conta</a></div>
+    <div class="arena-public-account"><a class="arena-public-login" href="login.html" data-session-guest hidden>Entrar</a><a class="arena-public-signup" href="cadastro.html" data-session-guest hidden>Criar conta</a><a class="arena-public-login" href="perfil.html" data-session-member hidden>Meu perfil</a><a class="arena-public-signup" href="homepage.html" data-session-member hidden>Ir para a arena</a></div>
     <button class="menu-icon menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="presentation-menu"><span></span><span></span><span></span></button>
     <nav class="mobile-menu" id="presentation-menu" aria-label="Menu principal">
       <a href="homepage.html">Início</a>
@@ -53,7 +53,7 @@
       </div>
     </section>
     <section class="landing-how landing-wrap" id="como-funciona" aria-labelledby="how-title"><div><p class="landing-eyebrow">DO CADASTRO À ARENA</p><h2 id="how-title">É fácil entrar no jogo.</h2><p>Você escolhe por onde começar.<br>A arena conecta o resto.</p></div><ol><li><span>Crie seu perfil</span><p>Cadastre-se e tenha seu espaço na arena.</p></li><li><span>Encontre sua galera</span><p>Explore comunidades e monte ou integre um time.</p></li><li><span>Viva a disputa</span><p>Inscreva seu time e acompanhe o campeonato.</p></li></ol></section>
-    <section class="landing-final landing-wrap"><p class="landing-eyebrow">SUA PRÓXIMA PARTIDA COMEÇA COM UMA CONEXÃO</p><h2>Tem espaço para você na arena.</h2><p>Encontre jogadores. Compartilhe a paixão. Crie novas rivalidades.</p><a class="landing-button" href="cadastro.html">Criar conta</a><p class="landing-final-login">Já tem uma conta? <a href="login.html">Entrar</a></p></section>
+    <section class="landing-final landing-wrap"><p class="landing-eyebrow">SUA PRÓXIMA PARTIDA COMEÇA COM UMA CONEXÃO</p><h2>Tem espaço para você na arena.</h2><p>Encontre jogadores. Compartilhe a paixão. Crie novas rivalidades.</p><a class="landing-button" href="cadastro.html" data-session-guest hidden>Criar conta</a><p class="landing-final-login" data-session-guest hidden>Já tem uma conta? <a href="login.html">Entrar</a></p><a class="landing-button" href="homepage.html" data-session-member hidden>Ir para a arena</a><p class="landing-final-login" data-session-member hidden><a href="perfil.html">Ver meu perfil</a></p></section>
   </main>
   <footer class="landing-footer landing-wrap">
     <div class="landing-footer-top">
@@ -68,5 +68,9 @@
     </div>
   </footer>
   <script src="menu.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
+  <script src="supabase-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="apresentacao-auth.js"></script>
 </body>
 </html>

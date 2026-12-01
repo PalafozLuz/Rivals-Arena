@@ -1,10 +1,43 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Recuperar senha - Rivals Arena</title><link rel="stylesheet" href="style.css"></head>
-<body class="page-login">
- <main class="login-container"><h1>RECUPERAR SENHA</h1><p>Informe o e-mail da sua conta para receber um link de recuperação.</p>
- <p class="auth-message" data-auth-message hidden role="status" aria-live="polite"></p>
- <form data-recovery-form hidden style="display:none"><div class="input-group"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" required></div><button class="btn-entrar" type="submit">Enviar link</button></form>
- <p class="auth-link"><a href="login.html">Voltar ao login</a></p></main>
- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script><script src="supabase-config.js"></script><script src="auth.js"></script>
-</body></html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17111e">
+  <title>Recuperar senha — Rivals Arena</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="barra-superior.css">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body class="page-login page-login-split">
+  <header class="arena-public-header">
+    <a class="arena-public-brand" href="apresentacao.html" aria-label="Rivals Arena — apresentação"><img src="imagens/logo.png" alt="Rivals Arena" width="150" height="40"></a>
+  </header>
+  <main class="login-stage" id="conteudo">
+    <div class="login-panel">
+      <aside class="login-visual" aria-label="Jogador na arena">
+        <img class="login-visual-image" src="imagens/login-arena-retrato.png" alt="Jogador com headset em uma arena de esports com iluminação roxa e rosa" width="768" height="1024" fetchpriority="high">
+        <div class="login-visual-copy"><p class="login-eyebrow">SUA GALERA. SUA PRÓXIMA DISPUTA.</p><h2>Seu lugar é<br>na arena.</h2><p>Conecte-se com quem vive o jogo<br>com a mesma paixão que você.</p></div>
+      </aside>
+      <section class="login-form-panel" aria-labelledby="recovery-title">
+        <div class="login-form-content">
+          <p class="login-eyebrow">VOLTE PARA A ARENA</p>
+          <h1 id="recovery-title">Esqueceu sua senha?</h1>
+          <p class="login-subtitle">Informe o e-mail da sua conta. Vamos enviar um link para você criar uma nova senha.</p>
+          <p class="auth-message" data-auth-message hidden role="status" aria-live="polite"></p>
+          <form data-recovery-form hidden style="display:none">
+            <div class="input-group"><label for="email">E-mail</label><input id="email" name="email" type="email" placeholder="seuemail@exemplo.com" autocomplete="email" required></div>
+            <button class="btn-entrar" type="submit">Enviar link</button>
+          </form>
+          <p class="login-signup">Lembrou sua senha? <a href="login.html">Voltar ao login</a></p>
+          <a class="login-back" href="apresentacao.html">Conheça o Rivals Arena</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="login-footer">© 2026 Rivals Arena. Todos os direitos reservados.</footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
+  <script src="supabase-config.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

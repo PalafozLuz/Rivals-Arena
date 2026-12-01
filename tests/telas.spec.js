@@ -18,9 +18,9 @@ async function setup(page, loggedIn = true) {
         signOut: async () => {localStorage.removeItem('qa-session');return {error:null}},
         signInWithPassword: async ({email,password}) => {if(email!=='qa@example.test'||password!=='TesteSenha#123')return {error:{message:'Credenciais inválidas'}};localStorage.setItem('qa-session',JSON.stringify(${JSON.stringify(user)}));return {error:null}},
         signUp: async () => ({error:null}),
-        resetPasswordForEmail: async (email,options) => {window.qaRecovery={email,...options};return {error:null}},
+        resetPasswordForEmail: async (email,options) => {sessionStorage.setItem('qa-recovery-count',String(Number(sessionStorage.getItem('qa-recovery-count')||0)+1));window.qaRecovery={email,...options};return {error:null}},
         updateUser: async body => {window.qaPasswordUpdated=Boolean(body.password);return {error:null}},
-        onAuthStateChange: () => ({data:{subscription:{unsubscribe(){}}}})
+        onAuthStateChange: callback => {(window.qaAuthListeners ||= []).push(callback);return {data:{subscription:{unsubscribe(){}}}}}
       }, rpc: async (name) => {if(name!=='username_disponivel')throw Error('RPC inesperada');return {data:true,error:null}}, from: () => {throw Error('A tela deve usar a API Express para dados.')} })};
     ` });
     if (!url.startsWith('http://127.0.0.1:3417/')) return route.abort();
@@ -32,6 +32,35 @@ async function setup(page, loggedIn = true) {
     return route.continue();
   });
 }
+test('apresentação sem sessão mantém cadastro e login disponíveis', async ({page}) => {
+  await setup(page,false);await page.goto('/apresentacao.html');
+  await expect(page.getByRole('link',{name:'Entrar',exact:true})).toHaveCount(2);
+  await expect(page.locator('[data-session-guest]').first()).toBeVisible();
+  await expect(page.locator('[data-session-member]').first()).toBeHidden();
+  await expect(page.getByRole('link',{name:'Conhecer os times'})).toHaveAttribute('href','login.html?redirect=times.html');
+  await page.setViewportSize({width:360,height:800});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('apresentação reconhece sessão no topo, rodapé e cards e acompanha logout', async ({page}) => {
+  await setup(page);await page.goto('/apresentacao.html');
+  await expect(page.locator('[data-session-guest]').first()).toBeHidden();
+  await expect(page.locator('[data-session-guest]').last()).toBeHidden();
+  await expect(page.getByRole('link',{name:'Entrar',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('link',{name:'Criar conta',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('link',{name:'Meu perfil',exact:true})).toHaveAttribute('href','perfil.html');
+  await expect(page.getByRole('link',{name:'Conhecer os times'})).toHaveAttribute('href','times.html');
+  await expect(page.getByRole('link',{name:'Explorar campeonatos',exact:true})).toHaveAttribute('href','campeonatos.html');
+  await page.setViewportSize({width:360,height:800});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.evaluate(()=>window.qaAuthListeners.forEach(callback=>callback('SIGNED_OUT',null)));
+  await expect(page.locator('[data-session-guest]').first()).toBeVisible();
+  await expect(page.locator('[data-session-guest]').last()).toBeVisible();
+  await expect(page.locator('[data-session-member]').first()).toBeHidden();
+  await expect(page.getByRole('link',{name:'Conhecer os times'})).toHaveAttribute('href','login.html?redirect=times.html');
+  await expect(page).toHaveURL(/apresentacao.html$/);
+});
+
 test('sem sessão, página protegida leva ao login e erro de credenciais aparece', async ({ page }) => {
   await setup(page,false);
   await page.goto('/perfil.html'); await expect(page).toHaveURL(/login.html/);
@@ -47,6 +76,7 @@ test('login rejeita redirecionamento externo e mantém sessão ao navegar', asyn
   await page.getByRole('button',{name:'Entrar',exact:true}).click();
   await expect(page).toHaveURL(/homepage.html$/);
   await page.goto('/times.html'); await expect(page).toHaveURL(/times.html$/);
+  expect(await page.evaluate(()=>sessionStorage.getItem('qa-recovery-count'))).toBeNull();
 });
 async function preencherCadastro(page) {
   await page.getByLabel('Nome',{exact:true}).fill('Jogador QA');
@@ -69,6 +99,7 @@ for (const query of ['', '?redirect=https://example.org']) test('cadastro com se
   await expect(page).toHaveURL(/\/homepage.html$/);
   await page.reload();await expect(page).toHaveURL(/\/homepage.html$/);
   await page.goto('/perfil.html');await expect(page.locator('[data-profile-name]')).toHaveText('Jogador QA');
+  expect(await page.evaluate(()=>sessionStorage.getItem('qa-recovery-count'))).toBeNull();
 });
 
 test('cadastro sem sessão informa confirmação e permanece na página pública',async({page})=>{
@@ -337,10 +368,15 @@ test('perfil mantém pontuação histórica e vínculo encerrado, e conteúdo se
 });
 test('recuperação envia retorno para esta origem e permite definir nova senha',async({page})=>{
  await setup(page,false);
- await page.route('**/supabase-config.js',async route=>{const r=await route.fetch();await route.fulfill({response:r,body:(await r.text())+';window.RIVALS_SUPABASE_CONFIG.enablePasswordRecovery=true;'});});
- await page.goto('/recuperar-senha.html');
+ await page.goto('/login.html');
+ await expect(page.getByRole('link',{name:'Esqueci minha senha'})).toBeVisible();
+ expect(await page.evaluate(()=>window.qaRecovery)).toBeUndefined();
+ await page.getByRole('link',{name:'Esqueci minha senha'}).click();
+ await expect(page.locator('[data-recovery-form]')).toBeVisible();
+ expect(await page.evaluate(()=>window.qaRecovery)).toBeUndefined();
  await page.getByLabel('E-mail').fill('qa@example.test');await page.getByRole('button',{name:'Enviar link'}).click();
  await expect(page.locator('[data-auth-message]')).toContainText('Se este e-mail estiver cadastrado');
+ expect(await page.evaluate(()=>sessionStorage.getItem('qa-recovery-count'))).toBe('1');
  expect(await page.evaluate(()=>window.qaRecovery.redirectTo)).toBe('http://127.0.0.1:3417/redefinir-senha.html');
  await page.evaluate(user=>localStorage.setItem('qa-session',JSON.stringify(user)),user);
  await page.goto('/redefinir-senha.html');await expect(page.locator('[data-password-form]')).toBeVisible();
@@ -489,8 +525,10 @@ test('consulta recusada durante logout não altera o destino para sessão expira
   await expect(page.locator('[data-auth-message]')).toBeHidden();
  }finally{release();}
 });
-test('recuperação adiada mantém espaço no login e não envia e-mail',async({page})=>{
- await setup(page,false);await page.goto('/login.html');
+test('recuperação pode ser desativada sem enviar e-mail',async({page})=>{
+ await setup(page,false);
+ await page.route('**/supabase-config.js',async route=>{const r=await route.fetch();await route.fulfill({response:r,body:(await r.text())+';window.RIVALS_SUPABASE_CONFIG.enablePasswordRecovery=false;'});});
+ await page.goto('/login.html');
  await expect(page.locator('[data-recovery-link]')).toBeHidden();
  expect(await page.locator('[data-recovery-link]').evaluate(e=>e.getBoundingClientRect().height)).toBeGreaterThan(0);
  await page.goto('/recuperar-senha.html');await expect(page.locator('[data-auth-message]')).toContainText('indisponível no momento');

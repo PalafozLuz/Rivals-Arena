@@ -85,5 +85,5 @@ Na última verificação local, passaram **27 testes de API/banco** e **31 teste
 ## O que ainda falta
 
 - Completar a busca da página inicial: ela filtra campeonatos e jogos, mas ainda não pesquisa times nem exibe resultados de comunidades.
-- A recuperação de senha por e-mail está desativada no momento.
+- Conferir o recebimento real do e-mail de recuperação após publicar a atualização que habilita “Esqueci minha senha”. Cadastro e login continuam sem confirmação por e-mail.
 - Fazer a conferência final dos principais fluxos no site publicado com contas de teste.

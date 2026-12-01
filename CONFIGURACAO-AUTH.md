@@ -6,6 +6,12 @@ RLS. O navegador não recebe chave administrativa.
 
 ## Recuperação por e-mail
 
+Na versão local atual, “Esqueci minha senha” está habilitado. O envio só é solicitado
+ao confirmar o formulário de recuperação; abrir a página não dispara e-mail.
+O login utiliza senha, e o projeto Supabase foi consultado com confirmação
+automática de cadastro habilitada (`mailer_autoconfirm: true`). A alteração local
+precisa ser publicada antes de aparecer no domínio da Vercel.
+
 No [painel de URLs do projeto](https://supabase.com/dashboard/project/xxtbvkcnvrjwzhhsuyok/auth/url-configuration),
 adicione à lista **Redirect URLs** os endereços usados:
 
