@@ -242,6 +242,17 @@ function createApi({ fetchImpl = global.fetch, configProvider = configuration } 
       query.set('limit', '100'); query.set('offset', String((page - 1) * 100)); query.set('order', `${config.id}.asc`);
     }
     if(req.method==='GET') {
+      if(req.params.resource==='jogadores' && !req.params.id && req.query.q !== undefined) {
+        const raw=String(req.query.q);
+        if(raw.length>80)return res.status(400).json({error:'Use até 80 caracteres na busca.'});
+        const term=raw.replace(/^@/,'').replace(/[(),.*%\\]/g,' ').trim();
+        if(term.length<2)return res.json({data:[]});
+        const pattern=term.replace(/_/g,'\\_');
+        query.set('select','id_jogador,nome,username,avatar_url');
+        query.set('or',`(nome.ilike.*${pattern}*,username.ilike.*${pattern}*)`);
+        query.set('order','username.asc,id_jogador.asc');
+        query.set('limit','12');
+      }
       if(req.params.resource==='campeonatos') {
         query.set('select','*,times_confirmados:inscricoes!inscricoes_id_campeonato_fkey(count),times_pendentes:inscricoes!inscricoes_id_campeonato_fkey(count)');
         query.set('times_confirmados.status','eq.aprovada');

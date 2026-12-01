@@ -91,6 +91,32 @@ test('perfil de jogador trata identificador inválido, jogador ausente e sessão
   await expect(page).toHaveURL(/login.html\?redirect=jogador.html/);
 });
 
+test('busca de jogadores sugere nomes parciais, abre perfil pelo teclado e informa busca vazia e falha',async({page})=>{
+ await setup(page);const id='00000000-0000-0000-0000-000000000002';let requests=0;
+ await page.route('**/api/jogadores?*',route=>{
+  requests++;const q=new URL(route.request().url()).searchParams.get('q');
+  return q==='erro'?route.fulfill({status:500,json:{error:'Falha simulada'}}):route.fulfill({json:{data:q==='ninguem'?[]:[{id_jogador:id,nome:'Davi da Arena',username:'davijogador',avatar_url:''}]}});
+ });
+ await page.goto('/jogadores.html');const input=page.getByRole('combobox');
+ await input.fill('d');await expect(page.getByRole('status')).toContainText('pelo menos 2');expect(requests).toBe(0);
+ await input.fill('ninguem');await expect(page.getByRole('status')).toHaveText('Nenhum jogador encontrado.');
+ await input.fill('erro');await expect(page.getByRole('status')).toContainText('Não foi possível buscar');
+ await input.fill('da');await expect(page.getByRole('option')).toContainText('@davijogador');
+ await page.setViewportSize({width:360,height:800});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await input.press('ArrowDown');await input.press('Enter');await expect(page).toHaveURL(new RegExp('jogador.html\\?jogador='+id));
+});
+
+test('convite seleciona sugestão por clique e envia o username exato',async({page})=>{
+ await setup(page);const id='00000000-0000-0000-0000-000000000002';let sent;
+ await page.route('**/api/meus-times',route=>route.fulfill({json:{data:{convites:[],times:[{id_time:7,nome:'Arena',id_capitao:user.id,bloqueado:false,membros:[{id_jogador:user.id,username:'jogadorqa',status:'ativo'}]}]}}}));
+ await page.route('**/api/jogadores?*',route=>route.fulfill({json:{data:[{id_jogador:user.id,username:'jogadorqa'},{id_jogador:id,nome:'Outra pessoa',username:'outrojogador'}]}}));
+ await page.route('**/api/times/7/membros',route=>{sent=route.request().postDataJSON();return route.fulfill({json:{data:[]}});});
+ await page.goto('/times.html');const input=page.locator('input[name=username]');await input.fill('ou');
+ await expect(page.getByRole('option')).toHaveCount(1);await page.getByRole('option').click();
+ await expect(input).toHaveValue('outrojogador');await page.getByRole('button',{name:'Convidar',exact:true}).click();
+ await expect(page.locator('#teams-message')).toHaveText('Alteração salva.');expect(sent).toEqual({acao:'convidar',username:'outrojogador'});
+});
+
 test('sem sessão, página protegida leva ao login e erro de credenciais aparece', async ({ page }) => {
   await setup(page,false);
   await page.goto('/perfil.html'); await expect(page).toHaveURL(/login.html/);

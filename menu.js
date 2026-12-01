@@ -1,5 +1,8 @@
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.mobile-menu').forEach(menu => {
+    if (!menu.querySelector('a[href="jogadores.html"]')) {
+      const link=document.createElement('a');link.href='jogadores.html';link.textContent='Encontrar jogadores';menu.appendChild(link);
+    }
     if (!menu.querySelector('a[href="apresentacao.html"]')) {
       const presentationLink = document.createElement('a');
       presentationLink.href = 'apresentacao.html';

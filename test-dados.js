@@ -17,6 +17,14 @@ async function fixture(run){
  const server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
  try{await run(path=>fetch(`http://127.0.0.1:${server.address().port}/api/`+path,{headers:{Authorization:'Bearer qa-token'}}),calls);}finally{await new Promise(resolve=>server.close(resolve));}
 }
+test('busca de jogadores limita resultados, busca nome e usuário e mantém token RLS',()=>fixture(async(get,calls)=>{
+ const short=await get('jogadores?q=a');assert.deepEqual(await short.json(),{data:[]});assert.equal(calls.length,0);
+ const response=await get('jogadores?q='+encodeURIComponent('@jogador_qa'));assert.equal(response.status,200);
+ const {u,options}=calls[0];assert.equal(u.searchParams.get('select'),'id_jogador,nome,username,avatar_url');
+ assert.equal(u.searchParams.get('limit'),'12');assert.equal(u.searchParams.get('or'),'(nome.ilike.*jogador\\_qa*,username.ilike.*jogador\\_qa*)');
+ assert.equal(options.headers.Authorization,'Bearer qa-token');
+ assert.equal((await get('jogadores?q='+ 'a'.repeat(81))).status,400);
+}));
 test('partidas combina busca e times da sessão, pagina e preserva RLS',()=>fixture(async(get,calls)=>{
  const r=await get('partidas?minhas=1&q=Valorant&status=finalizada&page=2');assert.equal(r.status,200);
  const body=await r.json();assert.equal(body.data.length,24);assert.equal(body.hasMore,true);

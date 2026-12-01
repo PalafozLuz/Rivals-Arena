@@ -88,8 +88,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         const form = element('form', '', 'teams-form');
         const label = element('label', 'Convidar pelo nome de usuário');
         const input = element('input');
-        input.name = 'username'; input.required = true; input.pattern = '[A-Za-z0-9_]{3,50}'; input.placeholder = 'username sem @';
+        input.name = 'username'; input.required = true; input.pattern = '[A-Za-z0-9_]{3,50}'; input.placeholder = 'Digite parte do nome ou @usuário';
         label.append(input);
+        window.arenaPlayerSearch(input,{exclude:team.membros.map(member=>member.id_jogador)});
         const submit = element('button', 'Convidar'); submit.type = 'submit';
         input.disabled=team.bloqueado;submit.disabled=team.bloqueado;
         form.append(label, submit);

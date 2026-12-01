@@ -1,7 +1,7 @@
 (function () {
   const config = window.RIVALS_SUPABASE_CONFIG || {};
   const hasConfig = Boolean(config.url && config.anonKey);
-  const internalPages = new Set(['homepage.html', 'perfil.html', 'jogador.html', 'campeonatos.html', 'comunidade.html', 'partidas.html', 'times.html']);
+  const internalPages = new Set(['homepage.html', 'perfil.html', 'jogador.html', 'jogadores.html', 'campeonatos.html', 'comunidade.html', 'partidas.html', 'times.html']);
   let signingOut = false;
   const client = hasConfig && window.supabase
     ? window.supabase.createClient(config.url, config.anonKey)
