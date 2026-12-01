@@ -19,6 +19,7 @@ Reunir em um só lugar as ferramentas para jogadores se conhecerem, organizarem 
 - Criação e inscrição em campeonatos.
 - Partidas, resultados e classificação.
 - Ranking geral de jogadores e times, acessível pelo menu.
+- Rival Arena King incorporado na página “Nosso jogo”, para jogar no navegador.
 - Páginas adaptadas para celular e computador.
 
 ## Tecnologias
@@ -66,6 +67,33 @@ Para criar um banco novo, execute `schema.sql` no Supabase. Depois, aplique as m
 
 Os scripts [criar-comunidades-jogos.sql](scripts/criar-comunidades-jogos.sql) e [criar-campeonatos-iniciais.sql](scripts/criar-campeonatos-iniciais.sql) inserem conteúdo inicial. Eles esperam que os perfis responsáveis já existam no banco.
 
+## Conteúdo de demonstração
+
+O banco do projeto inclui 22 perfis fictícios identificados como demonstração na bio,
+os times Loud, Furia, Mines e Sentinels com cinco integrantes e Lendas do SENAI
+com quatro integrantes. Há três campeonatos de demonstração (dois encerrados e
+um aberto), nove partidas finalizadas e nove publicações em Valorant, League of
+Legends e Fortnite. Alguns integrantes são contas preexistentes, conforme solicitado.
+Os resultados foram registrados pelas funções normais do sistema: o ranking
+usa os pontos calculados, sem preenchimento manual das pontuações.
+
+Para reproduzir em outro banco, configure o projeto e execute
+`node scripts/criar-contas-demonstracao.js --confirmar`; depois, execute
+[conteudo-demonstracao.sql](scripts/conteudo-demonstracao.sql) no SQL Editor
+administrativo. As contas usam endereços fictícios reservados em `example.com`,
+senhas aleatórias não armazenadas e não enviam e-mails. A confirmação automática
+de cadastro deve estar habilitada. As sessões temporárias são encerradas.
+Os scripts não duplicam o conjunto já criado nem apagam conteúdo existente.
+
+Os complementos usam `--senai` para criar Edivaldo, Kaka e PG e `--elencos` para
+criar dez perfis de apoio. Depois, execute respectivamente
+[criar-lendas-senai.sql](scripts/criar-lendas-senai.sql) e
+[ajustar-elencos-demonstracao.sql](scripts/ajustar-elencos-demonstracao.sql).
+Esses complementos esperam as contas `joice`, `palafozluz` e `cardoso` já cadastradas.
+O ajuste conclui a liga fictícia antes de trocar elencos e cancela as inscrições
+de times com cinco integrantes na copa de Fortnite. Não altera resultados
+anteriores nem concede pontos retroativos aos novos integrantes.
+
 ## Modelagem e documentação
 
 - [Índice da documentação](docs/README.md)
@@ -75,6 +103,14 @@ Os scripts [criar-comunidades-jogos.sql](scripts/criar-comunidades-jogos.sql) e 
 - [Dicionário de dados](docs/modelagem/dicionario-dados.md)
 - [Requisitos do sistema](docs/requisitos.md)
 - [Roteiro de demonstração](docs/roteiro-demonstracao.md)
+
+## Jogo no navegador
+
+A apresentação e a página inicial incluem a chamada “Sem tempo para baixar?”.
+O botão “Jogar agora” abre `jogo.html`, disponível sem login. O jogo é carregado
+do itch.io somente depois de clicar em “Iniciar jogo”, com opção de tela cheia.
+A compatibilidade dos controles no celular depende da versão web do jogo.
+Página original: [Rival Arena King](https://cardosorafael164.itch.io/rival-arena-king).
 
 ## Pontuação
 

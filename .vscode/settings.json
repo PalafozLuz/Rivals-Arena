@@ -1,4 +1,4 @@
 {
-    "livePreview.defaultPreviewPath": "/apresentacao.html",
+    "livePreview.defaultPreviewPath": "/login.html",
     "python-envs.defaultEnvManager": "ms-python.python:system"
 }
