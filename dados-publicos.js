@@ -82,6 +82,22 @@ function readRoutes(fetchImpl) {
     const items=await rest(req,'partidas',params);
     return {items:preview?items:items.slice(0,24),page,hasMore:!preview&&items.length>24};
   }
+  router.get('/ranking',route(async(req,res)=>{
+    const page=pageNumber(req.query.page),type=req.query.tipo||'jogadores',offset=(page-1)*24;
+    if(!['jogadores','times'].includes(type))return res.status(400).json({error:'Tipo de ranking inválido.'});
+    if(type==='jogadores'){
+      const players=await rest(req,'jogadores',{select:'id_jogador,nome,username,avatar_url,pontuacao_ranking,vitorias,derrotas',nome:'not.ilike.HOMOLOG*',username:'not.ilike.homolog*',order:'pontuacao_ranking.desc,vitorias.desc,username.asc,id_jogador.asc',limit:'25',offset:String(offset)});
+      return res.json({data:players.slice(0,24),page,hasMore:players.length>24});
+    }
+    const [teams,standings]=await Promise.all([
+      all(req,'times',{select:'id_time,nome,logo_url,status',nome:'not.ilike.HOMOLOG*',order:'id_time.asc'}),
+      all(req,'classificacao_campeonatos',{select:'id_campeonato,id_time,pontos,jogos,vitorias,derrotas,empates,saldo_gols',order:'id_campeonato.asc,id_time.asc'})
+    ]);
+    const totals=new Map(teams.map(team=>[String(team.id_time),{...team,pontos:0,jogos:0,vitorias:0,derrotas:0,empates:0,saldo_gols:0}]));
+    for(const row of standings){const team=totals.get(String(row.id_time));if(team)for(const key of ['pontos','jogos','vitorias','derrotas','empates','saldo_gols'])team[key]+=Number(row[key]||0);}
+    const sorted=[...totals.values()].sort((a,b)=>b.pontos-a.pontos||b.vitorias-a.vitorias||b.saldo_gols-a.saldo_gols||String(a.id_time).localeCompare(String(b.id_time),'en',{numeric:true}));
+    res.json({data:sorted.slice(offset,offset+24),page,hasMore:sorted.length>offset+24});
+  }));
   router.get('/inicio',route(async(req,res)=>{
     const q=textFilter(req.query.q);
     const communityQuery={select:'*,membros_comunidade(count)',and:'(nome.not.ilike.HOMOLOG*)',order:'criada_em.desc',limit:'8'};

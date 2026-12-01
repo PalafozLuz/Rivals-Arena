@@ -1,0 +1,20 @@
+.ranking-intro.teams-intro::before{content:'RANKING'}
+.ranking-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:22px 0}
+.teams-refresh .ranking-toolbar button,.teams-refresh .ranking-pagination button{padding:10px 18px;border:1px solid #77577d;border-radius:8px;color:#fff;background:#211727;font:inherit;cursor:pointer}
+.teams-refresh .ranking-toolbar button[aria-pressed=true],.teams-refresh .ranking-toolbar button:hover,.teams-refresh .ranking-pagination button:hover:not(:disabled){background:#e65582;border-color:#e65582}
+.ranking-toolbar #ranking-refresh{margin-left:auto}
+.ranking-toolbar button:focus-visible,.ranking-pagination button:focus-visible,.ranking-copy a:focus-visible{outline:3px solid #ffb3cb;outline-offset:4px}
+.ranking-rules{font-size:14px;line-height:1.8;color:#c1b9c8}
+.ranking-list{list-style:none;padding:0;margin:20px 0;display:flex;flex-direction:column;gap:12px}
+.ranking-row{display:flex;align-items:center;gap:16px;padding:18px;border:1px solid #ffffff20;border-radius:12px;background:linear-gradient(145deg,#2b1d32,#211727);min-width:0}
+.ranking-position{min-width:28px;color:#fa83a5;font-size:20px;font-weight:800}
+.ranking-row img{width:44px;height:44px;border-radius:12px;object-fit:cover;flex-shrink:0;background:var(--gradient-brand)}
+.ranking-row img.ranking-default-image{padding:9px;object-fit:contain}
+.ranking-copy{flex:1;min-width:0;overflow-wrap:anywhere}
+.ranking-copy a,.ranking-copy strong{color:#fff;font-size:16px;text-decoration:none;font-weight:700}
+.ranking-copy a:hover{text-decoration:underline}
+.ranking-row small{display:block;color:#c1b9c8;font-size:12px;line-height:1.8}
+.ranking-numbers{text-align:right;font-size:16px;flex-shrink:0}
+.ranking-pagination{display:flex;justify-content:center;align-items:center;gap:16px}
+.ranking-pagination button:disabled{opacity:.4;cursor:default}
+@media(max-width:640px){.ranking-row{gap:12px;flex-wrap:wrap;padding:16px}.ranking-numbers{width:100%;padding-left:40px;text-align:left}.ranking-toolbar #ranking-refresh{margin-left:0}.ranking-pagination{gap:10px;font-size:13px}.ranking-pagination button{padding:10px 12px}}

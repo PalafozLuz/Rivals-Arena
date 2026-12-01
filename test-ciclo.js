@@ -59,6 +59,8 @@ test('eliminatória: resultados autorizados, avanço por rodada, retry e encerra
     assert.equal((await db.query('SELECT status FROM public.campeonatos')).rows[0].status, 'encerrado');
     assert.equal((await db.query('SELECT count(*)::int AS n FROM public.historico_ranking')).rows[0].n, 6);
     assert.equal((await db.query('SELECT count(*)::int AS n FROM public.partidas')).rows[0].n, 3);
+    assert.deepEqual((await db.query('SELECT pontuacao_ranking FROM public.jogadores ORDER BY pontuacao_ranking DESC')).rows.map(r=>r.pontuacao_ranking),[20,12,2,2,0]);
+    assert.equal((await db.query('SELECT sum(pontos)::int AS n FROM public.classificacao_campeonatos')).rows[0].n,9);
   } finally { await db.close(); }
 });
 
@@ -74,6 +76,7 @@ test('pontos corridos ímpar: pares únicos, empate e encerramento somente ao co
       assert.equal((await db.query('SELECT status FROM public.campeonatos')).rows[0].status, i === 2 ? 'encerrado' : 'em_andamento');
     }
     assert.deepEqual((await db.query('SELECT pontos FROM public.classificacao_campeonatos')).rows.map(r => r.pontos), [2,2,2]);
+    assert.deepEqual((await db.query('SELECT pontuacao_ranking FROM public.jogadores ORDER BY pontuacao_ranking DESC')).rows.map(r=>r.pontuacao_ranking),[10,10,10,0]);
   } finally { await db.close(); }
 });
 

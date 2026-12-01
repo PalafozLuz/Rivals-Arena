@@ -117,6 +117,32 @@ test('convite seleciona sugestão por clique e envia o username exato',async({pa
  await expect(page.locator('#teams-message')).toHaveText('Alteração salva.');expect(sent).toEqual({acao:'convidar',username:'outrojogador'});
 });
 
+test('ranking alterna jogadores e times, pagina, abre perfil e atualiza pontuação',async({page})=>{
+ await setup(page);let points=20;const queries=[];
+ await page.route('**/api/ranking?*',route=>{
+  const q=new URL(route.request().url()).searchParams;queries.push(q.toString());
+  const data=q.get('tipo')==='times'?[{id_time:7,nome:'Equipe Arena',pontos:9,jogos:3,vitorias:3,derrotas:0}]:[{id_jogador:user.id,nome:'Jogador QA',username:'jogadorqa',pontuacao_ranking:points,vitorias:2,derrotas:0}];
+  return route.fulfill({json:{data,hasMore:q.get('tipo')==='jogadores'&&q.get('page')==='1'}});
+ });
+ await page.goto('/ranking.html');await expect(page.locator('#ranking-list')).toContainText('20 pontos');
+ await expect(page.getByRole('link',{name:'@jogadorqa'})).toHaveAttribute('href','jogador.html?jogador='+user.id);
+ await page.getByRole('button',{name:'Próxima',exact:true}).click();await expect(page.locator('#ranking-page')).toHaveText('Página 2');
+ points=30;await page.getByRole('button',{name:'Atualizar ranking'}).click();await expect(page.locator('#ranking-list')).toContainText('30 pontos');
+ await page.getByRole('button',{name:'Times',exact:true}).click();await expect(page.locator('#ranking-page')).toHaveText('Página 1');
+ await expect(page.locator('#ranking-list')).toContainText('Equipe Arena');await expect(page.locator('#ranking-list')).toContainText('9 pontos');
+ await expect(page.locator('#ranking-rules')).toContainText('vitória +3');
+ await page.setViewportSize({width:360,height:800});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ expect(queries).toContain('tipo=times&page=1');
+});
+
+test('ranking informa lista vazia e permite recuperar falha de carregamento',async({page})=>{
+ await setup(page);let fail=true;
+ await page.route('**/api/ranking?*',route=>fail?route.fulfill({status:502,json:{error:'Não foi possível carregar o ranking.'}}):route.fulfill({json:{data:[],hasMore:false}}));
+ await page.goto('/ranking.html');await expect(page.locator('#ranking-message')).toContainText('Não foi possível');
+ fail=false;await page.getByRole('button',{name:'Atualizar ranking'}).click();await expect(page.locator('#ranking-message')).toHaveText('Nenhum resultado nesta página.');
+ await expect(page.getByRole('button',{name:'Próxima',exact:true})).toBeDisabled();
+});
+
 test('sem sessão, página protegida leva ao login e erro de credenciais aparece', async ({ page }) => {
   await setup(page,false);
   await page.goto('/perfil.html'); await expect(page).toHaveURL(/login.html/);

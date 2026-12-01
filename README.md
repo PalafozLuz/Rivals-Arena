@@ -18,6 +18,7 @@ Reunir em um só lugar as ferramentas para jogadores se conhecerem, organizarem 
 - Comunidades de jogos com publicações e reações.
 - Criação e inscrição em campeonatos.
 - Partidas, resultados e classificação.
+- Ranking geral de jogadores e times, acessível pelo menu.
 - Páginas adaptadas para celular e computador.
 
 ## Tecnologias
@@ -74,6 +75,14 @@ Os scripts [criar-comunidades-jogos.sql](scripts/criar-comunidades-jogos.sql) e 
 - [Dicionário de dados](docs/modelagem/dicionario-dados.md)
 - [Requisitos do sistema](docs/requisitos.md)
 - [Roteiro de demonstração](docs/roteiro-demonstracao.md)
+
+## Pontuação
+
+No ranking, os jogadores recebem 10 pontos por vitória, 5 por empate e 2 por
+derrota enquanto fazem parte do elenco ativo na finalização da partida. Os times
+acumulam 3 pontos por vitória e 1 por empate nas classificações dos campeonatos.
+O organizador registra o resultado, e o banco calcula os pontos automaticamente,
+sem duplicar a pontuação quando o mesmo resultado é confirmado novamente.
 
 ## Testes
 

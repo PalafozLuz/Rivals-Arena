@@ -118,6 +118,7 @@ function openapi() {
     {name:'page',in:'query',schema:{type:'integer',minimum:1,maximum:1000,default:1}}
   ];
   paths['/api/partidas'].get.responses[200].description='data: até 24 partidas, page e hasMore';
+  paths['/api/ranking']={get:{summary:'Ranking geral de jogadores ou times',security:[{bearerAuth:[]}],parameters:[{name:'tipo',in:'query',schema:{type:'string',enum:['jogadores','times'],default:'jogadores'}},{name:'page',in:'query',schema:{type:'integer',minimum:1,maximum:1000,default:1}}],responses:{200:{description:'data: até 24 posições; page e hasMore para paginação'},400:{description:'Filtro inválido'},401:{description:'Sessão inválida'}}}};
   paths['/api/campeonatos/{id}/painel']={get:{summary:'Campeonato, todas as rodadas, times e classificação',security:[{bearerAuth:[]}],parameters:[{name:'id',in:'path',required:true,schema:{type:'integer',minimum:1}}],responses:{200:{description:'data: championship, matches, teams, classification'},404:{description:'Campeonato indisponível'},401:{description:'Sessão inválida'}}}};
   for(const [resource,filters] of [['campeonatos',['minhas','disponiveis']],['times',['capitao']],['inscricoes',[]],['classificacao',['minhas']]]) {
     paths['/api/'+resource].get.parameters=[{name:'page',in:'query',schema:{type:'integer',minimum:1,maximum:1000,default:1}},...filters.map(name=>({name,in:'query',schema:{type:'string',enum:['0','1']}}))];

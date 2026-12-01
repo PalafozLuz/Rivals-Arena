@@ -2,12 +2,13 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const express=require('express');
 const {createApi}=require('./api');
-async function fixture(run){
+async function fixture(run,overrides={}){
  const calls=[];
  const app=express();
  app.use('/api',createApi({configProvider:()=>({url:'https://example.test',key:'public-test'}),fetchImpl:async(url,options)=>{
   if(url.endsWith('/auth/v1/user'))return Response.json({id:'jogador-atual'});
   const u=new URL(url);calls.push({u,options});
+  const custom=overrides[u.pathname.split('/').pop()];if(custom)return Response.json(custom);
   if(u.pathname.endsWith('/contratos'))return Response.json([{id_time:7}]);
   if(u.pathname.endsWith('/times'))return Response.json([{id_time:7}]);
   if(u.pathname.endsWith('/campeonatos'))return Response.json([{id_campeonato:3,jogo:'Valorant'}]);
@@ -25,6 +26,24 @@ test('busca de jogadores limita resultados, busca nome e usuário e mantém toke
  assert.equal(options.headers.Authorization,'Bearer qa-token');
  assert.equal((await get('jogadores?q='+ 'a'.repeat(81))).status,400);
 }));
+test('ranking individual ordena no banco, pagina e não permite tipo inválido',()=>fixture(async(get,calls)=>{
+ const r=await get('ranking?tipo=jogadores&page=2');assert.equal(r.status,200);
+ const body=await r.json();assert.equal(body.data.length,24);assert.equal(body.hasMore,true);
+ const {u,options}=calls[0];assert.equal(u.searchParams.get('offset'),'24');assert.equal(u.searchParams.get('limit'),'25');
+ assert.equal(u.searchParams.get('order'),'pontuacao_ranking.desc,vitorias.desc,username.asc,id_jogador.asc');
+ assert.equal(options.headers.Authorization,'Bearer qa-token');
+ assert.equal((await get('ranking?tipo=outro')).status,400);assert.equal((await get('ranking?page=0')).status,400);
+},{jogadores:Array.from({length:25},(_,i)=>({id_jogador:String(i)}))}));
+test('ranking dos times soma campeonatos, desempata por vitórias e saldo e inclui times sem pontos',()=>fixture(async(get,calls)=>{
+ const response=await get('ranking?tipo=times');assert.equal(response.status,200);
+ const {data,hasMore}=await response.json();assert.equal(hasMore,false);
+ assert.deepEqual(data.map(t=>t.id_time),[2,1,3,4]);
+ assert.equal(data[1].pontos,7);assert.equal(data[1].jogos,3);assert.equal(data[1].empates,1);assert.equal(data[3].pontos,0);
+ for(const call of calls)assert.equal(call.options.headers.Authorization,'Bearer qa-token');
+},{times:[{id_time:1,nome:'A'},{id_time:2,nome:'B'},{id_time:3,nome:'C'},{id_time:4,nome:'D'}],classificacao_campeonatos:[
+ {id_time:1,pontos:3,vitorias:1,jogos:1,saldo_gols:2}, {id_time:1,pontos:4,vitorias:1,empates:1,jogos:2,saldo_gols:1},
+ {id_time:2,pontos:7,vitorias:2,jogos:3,saldo_gols:5},{id_time:3,pontos:7,vitorias:1,jogos:5,saldo_gols:9}
+]}));
 test('partidas combina busca e times da sessão, pagina e preserva RLS',()=>fixture(async(get,calls)=>{
  const r=await get('partidas?minhas=1&q=Valorant&status=finalizada&page=2');assert.equal(r.status,200);
  const body=await r.json();assert.equal(body.data.length,24);assert.equal(body.hasMore,true);
