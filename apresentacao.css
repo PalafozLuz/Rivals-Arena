@@ -46,3 +46,4 @@ html:has(body.landing){scroll-behavior:smooth}
 @media(max-width:720px){
   .landing .landing-footer-top{flex-direction:column;gap:16px;text-align:center;font-size:12px;line-height:1.8}
 }
+@media(max-width:1000px){.landing .arena-public-nav{display:none}}

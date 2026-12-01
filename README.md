@@ -125,7 +125,7 @@ sem duplicar a pontuação quando o mesmo resultado é confirmado novamente.
 - `npm test` — testes da API e do banco.
 - `npm run test:e2e` — testes automatizados das telas; instale o navegador com `npx playwright install chromium` antes da primeira execução.
 
-Na última verificação local, passaram **27 testes de API/banco** e **31 testes de tela**. Os testes de tela usam sessões e dados simulados; isso não substitui a validação de todos os fluxos com contas reais no site publicado.
+Na última verificação local, passaram **31 testes de API/banco** e **40 testes de tela**. Os testes de tela usam sessões e dados simulados; isso não substitui a validação de todos os fluxos com contas reais no site publicado.
 
 ## O que ainda falta
 

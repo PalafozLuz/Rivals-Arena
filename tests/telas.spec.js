@@ -38,8 +38,12 @@ test('apresentação sem sessão mantém cadastro e login disponíveis', async (
   await expect(page.locator('[data-session-guest]').first()).toBeVisible();
   await expect(page.locator('[data-session-member]').first()).toBeHidden();
   await expect(page.getByRole('link',{name:'Conhecer os times'})).toHaveAttribute('href','login.html?redirect=times.html');
-  await page.setViewportSize({width:360,height:800});
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await expect(page.getByRole('link',{name:'Experimente o jogo',exact:true})).toHaveAttribute('href','#experimente');
+  await expect(page.locator('#experimente')).toHaveCount(1);
+  for(const width of [360,768,1440]){
+    await page.setViewportSize({width,height:800});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
 });
 
 test('apresentação reconhece sessão no topo, rodapé e cards e acompanha logout', async ({page}) => {
@@ -51,8 +55,10 @@ test('apresentação reconhece sessão no topo, rodapé e cards e acompanha logo
   await expect(page.getByRole('link',{name:'Meu perfil',exact:true})).toHaveAttribute('href','perfil.html');
   await expect(page.getByRole('link',{name:'Conhecer os times'})).toHaveAttribute('href','times.html');
   await expect(page.getByRole('link',{name:'Explorar campeonatos',exact:true})).toHaveAttribute('href','campeonatos.html');
-  await page.setViewportSize({width:360,height:800});
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  for(const width of [360,768,1440]){
+    await page.setViewportSize({width,height:800});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
   await page.evaluate(()=>window.qaAuthListeners.forEach(callback=>callback('SIGNED_OUT',null)));
   await expect(page.locator('[data-session-guest]').first()).toBeVisible();
   await expect(page.locator('[data-session-guest]').last()).toBeVisible();
