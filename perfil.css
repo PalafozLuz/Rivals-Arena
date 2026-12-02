@@ -38,6 +38,10 @@
 .profile-refresh .profile-header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0;padding-top:17px}
 .profile-refresh .profile-primary,.profile-refresh .profile-secondary{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:11px 19px;margin:0;border:1px solid #e65582;border-radius:8px;color:#fff;font:inherit;font-size:14px;font-weight:700;line-height:1.5;text-decoration:none;cursor:pointer;transition:background .18s,border-color .18s}
 .profile-refresh .profile-primary{background:#e65582}
+.profile-refresh [data-profile-invites]{display:flex;flex-wrap:wrap;gap:8px}
+.profile-refresh [data-profile-invites][hidden]{display:none}
+.profile-refresh .profile-header-actions:has([data-profile-invites]){flex-wrap:wrap;max-width:100%}
+.profile-refresh .profile-primary:disabled{opacity:.65;cursor:default}
 .profile-refresh .profile-primary:hover{background:#c83f6b;border-color:#c83f6b;color:#fff}
 .profile-refresh .profile-secondary{background:#2b1b33;border-color:#8b608b}
 .profile-refresh .profile-secondary:hover{background:#3e2548;border-color:#ee92b4}

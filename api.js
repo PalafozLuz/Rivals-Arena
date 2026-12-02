@@ -167,6 +167,24 @@ function createApi({ fetchImpl = global.fetch, configProvider = configuration } 
     return rpc(req, res, 'gerar_confrontos', { p_campeonato: id });
   });
   api.get('/meus-times', (req, res) => rpc(req, res, 'meus_times', {}));
+  api.get('/jogadores/:id/convite', async (req,res) => {
+    const id=req.params.id;
+    if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id))return res.status(400).json({error:'Jogador inválido.'});
+    if(id.toLowerCase()===req.user.id.toLowerCase())return res.json({data:{times:[]}});
+    try {
+      const get=async(path,options={})=>{
+        const response=await fetchImpl(req.remote.url+'/rest/v1/'+path,{...options,headers:req.remote.headers,signal:AbortSignal.timeout(10000)});
+        if(!response.ok)throw Error();
+        return response.json();
+      };
+      const contracts=await get('contratos?'+new URLSearchParams({select:'id_time',id_jogador:'eq.'+id,status:'eq.ativo',limit:'1'}));
+      if(contracts.length)return res.json({data:{times:[]}});
+      const own=await get('rpc/meus_times',{method:'POST',body:'{}'});
+      const times=own.times.filter(team=>team.id_capitao===req.user.id && team.status==='ativo' && !team.bloqueado)
+        .map(team=>({id_time:team.id_time,nome:team.nome,pendente:team.membros.some(member=>member.id_jogador===id && member.status==='pendente')}));
+      res.json({data:{times}});
+    }catch{res.status(502).json({error:'Não foi possível verificar os convites. Recarregue a página para tentar novamente.'});}
+  });
   async function socialRest(req, res, table, query, method = 'GET', body, extraHeaders = {}) {
     try {
       const response = await fetchImpl(`${req.remote.url}/rest/v1/${table}?${query}`, {

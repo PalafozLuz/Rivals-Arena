@@ -27,5 +27,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     banner.onload = () => { banner.hidden = false; cover.classList.add('has-custom-banner'); };
     banner.onerror = () => { banner.hidden = true; cover.classList.remove('has-custom-banner'); };
     if (/^https?:\/\//i.test(profile.banner_url || '')) banner.src = profile.banner_url;
+    const invites=document.querySelector('[data-profile-invites]');
+    try {
+      const available=await window.rivalsAuth.request('/api/jogadores/'+encodeURIComponent(id)+'/convite');
+      for(const team of available.times || []){
+        const button=document.createElement('button');button.type='button';button.className='profile-primary';
+        const label=available.times.length>1?'Convidar para '+team.nome:'Convidar para o time';
+        button.textContent=team.pendente?'Convite enviado':label;button.disabled=team.pendente;
+        button.addEventListener('click',async()=>{
+          button.disabled=true;
+          try {
+            await window.rivalsAuth.request('/api/times/'+team.id_time+'/membros',{method:'POST',body:{acao:'convidar',username:profile.username}});
+            button.textContent='Convite enviado';message.textContent='Convite enviado para '+team.nome+'. O jogador pode aceitar em Meus times.';message.hidden=false;
+          }catch(error){message.textContent=error.message;message.hidden=false;button.disabled=false;}
+        });
+        invites.append(button);
+      }
+      invites.hidden=!invites.childElementCount;
+    }catch(error){message.textContent=error.message;message.hidden=false;}
   } catch (error) { fail(error.message || 'Não foi possível carregar o perfil. Tente novamente.'); }
 });

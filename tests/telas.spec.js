@@ -1,5 +1,24 @@
 const { test, expect } = require('@playwright/test');
 const user = { id: '00000000-0000-0000-0000-000000000001', email: 'qa@example.test' };
+test('perfil permite convidar jogador sem time, evita repetição e mantém layout móvel',async({page})=>{
+ await setup(page);
+ const id='00000000-0000-0000-0000-000000000002';let pending=false,active=false,fail=false;
+ await page.route('**/api/jogadores/'+id,route=>route.fulfill({json:{data:{nome:'Felipe',username:'lipaobr'}}}));
+ await page.route('**/api/jogadores/'+id+'/convite',route=>route.fulfill({json:{data:{times:active?[]:[{id_time:18,nome:'Loud',pendente:pending}]}}}));
+ await page.route('**/api/times/18/membros',route=>{
+  expect(route.request().postDataJSON()).toEqual({acao:'convidar',username:'lipaobr'});
+  if(fail)return route.fulfill({status:400,json:{error:'Jogador já participa de um time'}});
+  pending=true;return route.fulfill({json:{data:{sucesso:true}}});
+ });
+ await page.goto('/jogador.html?jogador='+id);
+ const button=page.getByRole('button',{name:'Convidar para o time',exact:true});
+ await expect(button).toBeVisible();await page.setViewportSize({width:360,height:800});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ fail=true;await button.click();await expect(page.locator('[data-auth-message]')).toContainText('Jogador já participa');await expect(button).toBeEnabled();
+ fail=false;await button.click();await expect(page.getByRole('button',{name:'Convite enviado',exact:true})).toBeDisabled();
+ await page.reload();await expect(page.getByRole('button',{name:'Convite enviado',exact:true})).toBeDisabled();
+ active=true;await page.reload();await expect(page.locator('[data-profile-name]')).toHaveText('Felipe');await expect(page.locator('[data-profile-invites]')).toBeHidden();
+});
 // Sessão/API simuladas para verificar a interface sem usar senhas reais.
 // As permissões e transações reais são verificadas separadamente no banco.
 async function setup(page, loggedIn = true) {

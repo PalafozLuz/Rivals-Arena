@@ -3,6 +3,34 @@ const assert = require('node:assert/strict');
 const express = require('express');
 const { createApi } = require('./api');
 const app = require('./server');
+test('convite no perfil consulta vínculo e oferece somente times do capitão sem bloqueio',async()=>{
+ const user='00000000-0000-0000-0000-000000000001',target='00000000-0000-0000-0000-000000000002';
+ let active=false,unavailable=false;const calls=[];
+ const local=express();local.use('/api',createApi({configProvider:()=>({url:'https://example.test',key:'public'}),fetchImpl:async(url,options)=>{
+  if(url.endsWith('/auth/v1/user'))return Response.json({id:user});
+  calls.push({url,options});
+  if(unavailable)return Response.json({}, {status:503});
+  if(url.includes('/contratos?'))return Response.json(active?[{id_time:9}]:[]);
+  return Response.json({times:[
+   {id_time:1,nome:'Meu time',id_capitao:user,status:'ativo',bloqueado:false,membros:[]},
+   {id_time:2,nome:'Outro',id_capitao:target,status:'ativo',membros:[]},
+   {id_time:3,nome:'Bloqueado',id_capitao:user,status:'ativo',bloqueado:true,membros:[]},
+   {id_time:4,nome:'Com convite',id_capitao:user,status:'ativo',membros:[{id_jogador:target,status:'pendente'}]}
+  ]});
+ }}));
+ await serve(local,async base=>{
+  const headers={Authorization:'Bearer perfil-test'};
+  const request=id=>fetch(base+'/api/jogadores/'+id+'/convite',{headers});
+  assert.equal((await request('invalido')).status,400);
+  assert.deepEqual((await (await request(user)).json()).data.times,[]);
+  const response=await (await request(target)).json();
+  assert.deepEqual(response.data.times,[{id_time:1,nome:'Meu time',pendente:false},{id_time:4,nome:'Com convite',pendente:true}]);
+  assert(calls.every(call=>call.options.headers.Authorization==='Bearer perfil-test'));
+  assert(calls[0].url.includes('status=eq.ativo'));
+  active=true;assert.deepEqual((await (await request(target)).json()).data.times,[]);
+  unavailable=true;assert.equal((await request(target)).status,502);
+ });
+});
 async function serve(app, fn) {
   const server = app.listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
