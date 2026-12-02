@@ -19,6 +19,7 @@ Reunir em um só lugar as ferramentas para jogadores se conhecerem, organizarem 
 - Criação e inscrição em campeonatos.
 - Partidas, resultados e classificação.
 - Ranking geral de jogadores e times, acessível pelo menu.
+- Painel de administração para editar perfis, times, campeonatos e comunidades e remover publicações.
 - Rival Arena King incorporado na página “Nosso jogo”, para jogar no navegador.
 - Páginas adaptadas para celular e computador.
 
@@ -62,6 +63,11 @@ Para criar um banco novo, execute `schema.sql` no Supabase. Depois, aplique as m
 5. [Comunidades integradas](supabase/migrations/20261117215510_comunidades_integradas.sql)
 6. [Nome de usuário único](supabase/migrations/20261120220301_username_unico_sem_renomear.sql)
 7. [Banner do perfil](supabase/migrations/20261121003401_perfil_banner.sql)
+8. [Administração geral](supabase/migrations/20261202000303_administracao_geral.sql)
+
+O administrador acessa **Administração** no menu. Essa opção aparece apenas para contas autorizadas no banco. O painel permite editar os dados principais e moderar publicações; pontos e resultados seguem as regras das partidas. Para autorizar uma conta em um banco novo, o responsável pelo Supabase deve inserir o ID dela em `arena_privado.administradores` pelo SQL Editor. Não existe opção de se tornar administrador pelo cadastro ou pelo próprio perfil.
+
+No banco original, [configurar-administracao-palafozluz.sql](scripts/configurar-administracao-palafozluz.sql) autoriza a conta `palafozluz`, transfere a capitania da Loud e atualiza os três campeonatos para Copa Valorant Rivals, Liga League of Legends Rivals e Copa Fortnite Rivals. Use esse script depois dos scripts de demonstração; ele valida as contas e os registros antes de alterar qualquer dado.
 
 **Não execute `schema.sql` novamente em um banco que já tenha dados.**
 

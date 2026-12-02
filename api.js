@@ -234,7 +234,7 @@ function createApi({ fetchImpl = global.fetch, configProvider = configuration } 
     if(config.listOnly && req.params.id)return res.status(404).json({error:'Use o painel do campeonato para consultar sua classificação.'});
     if (!config.methods.includes(req.method)) return res.status(405).json({ error: 'Operação indisponível.' });
     if (req.params.id && !/^(?:[1-9]\d*|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.test(req.params.id)) return res.status(400).json({ error: 'Identificador inválido.' });
-    if (req.method === 'PATCH' && req.params.resource === 'jogadores' && req.params.id !== req.user.id) return res.status(403).json({ error: 'Você só pode editar seu perfil.' });
+    if (req.method === 'PATCH' && req.params.resource === 'jogadores' && req.params.id !== req.user.id && !req.adminAuthorized) return res.status(403).json({ error: 'Você só pode editar seu perfil.' });
     const query = new URLSearchParams({ select: '*' });
     if (req.params.id) query.set(config.id, `eq.${req.params.id}`);
     else {
@@ -336,6 +336,31 @@ function createApi({ fetchImpl = global.fetch, configProvider = configuration } 
       res.status(req.method === 'POST' ? 201 : 200).json({ data: req.params.id ? data[0] : data });
     } catch { res.status(502).json({ error: 'Banco indisponível.' }); }
   }
+  async function adminStatus(req) {
+    const response = await fetchImpl(`${req.remote.url}/rest/v1/rpc/usuario_administrador`, {
+      method: 'POST', headers: req.remote.headers, body: '{}', signal: AbortSignal.timeout(10000)
+    });
+    if (!response.ok) throw Error('Não foi possível verificar a administração.');
+    const value = await response.json();
+    if (typeof value !== 'boolean') throw Error('Resposta de autorização inválida.');
+    return value;
+  }
+  api.get('/admin/sessao', async (req,res) => {
+    try { res.json({data:{administrador:await adminStatus(req)}}); }
+    catch { res.status(502).json({error:'Não foi possível verificar a administração.'}); }
+  });
+  api.use('/admin', async (req,res,next) => {
+    try {
+      if (!await adminStatus(req)) return res.status(403).json({error:'Acesso exclusivo à administração.'});
+      req.adminAuthorized = true;
+      next();
+    } catch { res.status(502).json({error:'Não foi possível verificar a administração.'}); }
+  });
+  api.all(['/admin/:resource','/admin/:resource/:id'], (req,res) => {
+    if (!['jogadores','times','campeonatos','comunidades','publicacoes'].includes(req.params.resource)) return res.status(404).json({error:'Recurso indisponível.'});
+    if (!(req.method==='GET' || (req.params.id && req.method==='PATCH' && req.params.resource!=='publicacoes') || (req.params.id && req.method==='DELETE' && req.params.resource==='publicacoes'))) return res.status(405).json({error:'Operação indisponível.'});
+    return execute(req,res);
+  });
   api.route('/:resource').get(execute).post(execute);
   api.route('/:resource/:id').get(execute).patch(execute).delete(execute);
   return api;

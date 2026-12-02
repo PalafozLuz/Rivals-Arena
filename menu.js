@@ -1,4 +1,18 @@
 document.addEventListener('DOMContentLoaded', () => {
+  (async () => {
+    try {
+      const auth=window.rivalsAuth;
+      if (!auth?.client) return;
+      const {data,error}=await auth.client.auth.getSession();
+      if(error || !data.session) return;
+      const status=await auth.request('/api/admin/sessao');
+      if(!status.administrador) return;
+      document.querySelectorAll('.mobile-menu').forEach(menu=>{
+        if(menu.querySelector('a[href="admin.html"]'))return;
+        const link=document.createElement('a');link.href='admin.html';link.textContent='Administração';menu.appendChild(link);
+      });
+    } catch { /* A navegação comum continua disponível sem o painel. */ }
+  })();
   document.querySelectorAll('.mobile-menu').forEach(menu => {
     if (!menu.querySelector('a[href="jogo.html"]')) {
       const link=document.createElement('a');link.href='jogo.html';link.textContent='Nosso jogo';menu.appendChild(link);
