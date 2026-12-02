@@ -26,6 +26,11 @@ html:has(body.landing){scroll-behavior:smooth}
 .landing .menu-toggle{position:static;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;flex:0 0 40px;width:40px;height:40px;margin:0;padding:8px;border:1px solid #715477;border-radius:8px;background:#211727;cursor:pointer}
 .landing .menu-toggle span{display:block;width:20px;height:2px;margin:0;border-radius:2px;background:#fff}
 .landing .menu-toggle:focus-visible{outline:3px solid #ffb3cb;outline-offset:4px}
+.landing .mobile-menu{top:calc(100% - 8px);right:max(40px,calc((100% - 1160px)/2));min-width:220px;max-width:calc(100vw - 40px);padding:8px;border:1px solid #77507c;border-radius:10px;background:#281b30;box-shadow:0 18px 40px #0006;line-height:normal}
+.landing .mobile-menu a{padding:11px 14px;border-radius:6px;color:#e6dfe9;font-size:14px;text-decoration:none}
+.landing .mobile-menu a:hover,.landing .mobile-menu a[aria-current=page]{background:#ffffff0c;color:#ffb3cb}
+@media(max-width:1000px){.landing .mobile-menu{right:24px}}
+@media(max-width:720px){.landing .mobile-menu{right:20px}}
 .landing .landing-hero{position:relative;isolation:isolate}
 .landing .landing-hero::before{content:"";position:absolute;z-index:-1;top:-96px;bottom:0;left:50%;width:100vw;transform:translateX(-50%);background:var(--gradient-brand);pointer-events:none}
 .landing .landing-header{background:transparent}

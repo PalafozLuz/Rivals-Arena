@@ -1,5 +1,32 @@
 const { test, expect } = require('@playwright/test');
 const user = { id: '00000000-0000-0000-0000-000000000001', email: 'qa@example.test' };
+test('menu da apresentação tem dimensões e alinhamento das páginas internas',async({page})=>{
+ await setup(page);
+ for(const width of [360,768,1882]){
+  await page.setViewportSize({width,height:950});
+  const snapshots=[];
+  for(const path of ['times.html','apresentacao.html']){
+   await page.goto('/'+path);await page.getByRole('button',{name:'Abrir menu',exact:true}).click();
+   snapshots.push(await page.locator('.mobile-menu').evaluate(menu=>{
+    const box=menu.getBoundingClientRect(),style=getComputedStyle(menu),link=menu.querySelector('a'),ls=getComputedStyle(link);
+    return {width:box.width,right:innerWidth-box.right,bg:style.backgroundColor,padding:style.padding,radius:style.borderRadius,linkHeight:link.getBoundingClientRect().height,font:ls.fontSize};
+   }));
+  }
+  expect(snapshots[1]).toEqual(snapshots[0]);
+ }
+});
+test('menu mantém ordem comum e destaca somente a página aberta',async({page})=>{
+ await setup(page);
+ const order=['homepage.html','perfil.html','comunidade.html','campeonatos.html','partidas.html','jogo.html','ranking.html','jogadores.html','apresentacao.html','times.html'];
+ for(const path of order){
+  await page.goto('/'+path);
+  const links=page.locator('.mobile-menu a');
+  await expect(links).toHaveCount(order.length);
+  expect(await links.evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href')))).toEqual(order);
+  await expect(page.locator('.mobile-menu [aria-current="page"]')).toHaveCount(1);
+  await expect(page.locator('.mobile-menu [aria-current="page"]')).toHaveAttribute('href',path);
+ }
+});
 test('perfil permite convidar jogador sem time, evita repetição e mantém layout móvel',async({page})=>{
  await setup(page);
  const id='00000000-0000-0000-0000-000000000002';let pending=false,active=false,fail=false;

@@ -1,4 +1,19 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const currentPage=location.pathname.split('/').pop() || 'apresentacao.html';
+  const navigation=[
+    ['homepage.html','Início'],['perfil.html','Perfil'],['comunidade.html','Comunidade'],
+    ['campeonatos.html','Campeonatos'],['partidas.html','Partidas'],['jogo.html','Nosso jogo'],
+    ['ranking.html','Ranking'],['jogadores.html','Encontrar jogadores'],
+    ['apresentacao.html','Sobre o Rivals Arena'],['times.html','Meus times']
+  ];
+  document.querySelectorAll('.mobile-menu').forEach(menu=>{
+    const links=navigation.map(([href,label])=>{
+      const link=document.createElement('a');link.href=href;link.textContent=label;
+      if(href===currentPage)link.setAttribute('aria-current','page');
+      return link;
+    });
+    menu.replaceChildren(...links);
+  });
   (async () => {
     try {
       const auth=window.rivalsAuth;
@@ -9,33 +24,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if(!status.administrador) return;
       document.querySelectorAll('.mobile-menu').forEach(menu=>{
         if(menu.querySelector('a[href="admin.html"]'))return;
-        const link=document.createElement('a');link.href='admin.html';link.textContent='Administração';menu.appendChild(link);
+        const link=document.createElement('a');link.href='admin.html';link.textContent='Administração';
+        if(currentPage==='admin.html')link.setAttribute('aria-current','page');
+        menu.appendChild(link);
       });
     } catch { /* A navegação comum continua disponível sem o painel. */ }
   })();
-  document.querySelectorAll('.mobile-menu').forEach(menu => {
-    if (!menu.querySelector('a[href="jogo.html"]')) {
-      const link=document.createElement('a');link.href='jogo.html';link.textContent='Nosso jogo';menu.appendChild(link);
-    }
-    if (!menu.querySelector('a[href="ranking.html"]')) {
-      const link=document.createElement('a');link.href='ranking.html';link.textContent='Ranking';menu.appendChild(link);
-    }
-    if (!menu.querySelector('a[href="jogadores.html"]')) {
-      const link=document.createElement('a');link.href='jogadores.html';link.textContent='Encontrar jogadores';menu.appendChild(link);
-    }
-    if (!menu.querySelector('a[href="apresentacao.html"]')) {
-      const presentationLink = document.createElement('a');
-      presentationLink.href = 'apresentacao.html';
-      presentationLink.textContent = 'Sobre o Rivals Arena';
-      menu.appendChild(presentationLink);
-    }
-    if (!menu.querySelector('a[href="times.html"]')) {
-      const link = document.createElement('a');
-      link.href = 'times.html';
-      link.textContent = 'Meus times';
-      menu.appendChild(link);
-    }
-  });
   const menuButtons = document.querySelectorAll('.menu-toggle, .menu-icon');
 
   menuButtons.forEach((button) => {
